@@ -105,7 +105,7 @@ rules:
   reauthentication-flow: done # Reconfigure flow allows credential changes
 
   # Rule: Above 95% test coverage for all integration modules
-  test-coverage: todo # Tests to be implemented
+  test-coverage: todo # 97% overall (2027-01-01); client.py (90%) and config_flow.py (93%) are below 95%
 
   # ============================================================================
   # GOLD TIER (20 rules) - Best user experience
@@ -166,7 +166,7 @@ rules:
   entity-translations: done # 10 languages: de, en, es, et, fi, fr, it, nb, pt, sv
 
   # Rule: Exception messages are translatable
-  exception-translations: todo # exceptions section to be added to translations
+  exception-translations: todo # The exceptions section exists; the code still raises plain messages
 
   # Rule: Entities implement icon translations
   icon-translations: done # icons.json defines icons for key sensors
@@ -175,7 +175,7 @@ rules:
   reconfiguration-flow: done # Reconfigure flow for host/credential changes
 
   # Rule: Repair issues and repair flows are used when user intervention is needed
-  repair-issues: todo # Repair issues to be implemented
+  repair-issues: done # Connection, partial discovery, silent datalogger, unsupported firmware
 
   # Rule: Stale devices are removed
   stale-devices:
