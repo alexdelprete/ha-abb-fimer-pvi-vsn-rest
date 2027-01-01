@@ -45,8 +45,9 @@ from custom_components.abb_fimer_pvi_vsn_rest.const import (
     OUTAGE_STARTER_EXIT_ELEVATION,
 )
 from custom_components.abb_fimer_pvi_vsn_rest.coordinator import ABBFimerPVIVSNRestCoordinator
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.update_coordinator import UpdateFailed
+from homeassistant.helpers.update_coordinator import UpdateFailed, UpdateFailedUnreachable
 
 from .conftest import (
     TEST_HOST,
@@ -195,7 +196,7 @@ class TestCoordinatorUpdate:
         """Test update failure with connection error."""
         mock_vsn_client.get_normalized_data.side_effect = VSNConnectionError("Connection failed")
 
-        with pytest.raises(UpdateFailed, match="Connection error"):
+        with pytest.raises(UpdateFailedUnreachable, match="Connection error"):
             await coordinator._async_update_data()
 
     async def test_update_failure_auth_error(
@@ -206,8 +207,9 @@ class TestCoordinatorUpdate:
         """Test update failure with authentication error."""
         mock_vsn_client.get_normalized_data.side_effect = VSNAuthenticationError("Auth failed")
 
-        with pytest.raises(UpdateFailed, match="Authentication failed"):
+        with pytest.raises(UpdateFailed, match="Authentication failed") as failure:
             await coordinator._async_update_data()
+        assert not isinstance(failure.value, UpdateFailedUnreachable)
 
     async def test_update_failure_client_error(
         self,
@@ -217,8 +219,9 @@ class TestCoordinatorUpdate:
         """Test update failure with client error."""
         mock_vsn_client.get_normalized_data.side_effect = VSNClientError("Client error")
 
-        with pytest.raises(UpdateFailed, match="Client error"):
+        with pytest.raises(UpdateFailed, match="Client error") as failure:
             await coordinator._async_update_data()
+        assert not isinstance(failure.value, UpdateFailedUnreachable)
 
     async def test_update_failure_unexpected_error(
         self,
@@ -228,8 +231,9 @@ class TestCoordinatorUpdate:
         """Test update failure with unexpected error."""
         mock_vsn_client.get_normalized_data.side_effect = ValueError("Unexpected")
 
-        with pytest.raises(UpdateFailed, match="Unexpected error"):
+        with pytest.raises(UpdateFailed, match="Unexpected error") as failure:
             await coordinator._async_update_data()
+        assert not isinstance(failure.value, UpdateFailedUnreachable)
 
 
 class TestFailureTracking:
@@ -2358,3 +2362,29 @@ class TestOutagePersistence:
         assert ABBFimerPVIVSNRestCoordinator._load_pending(
             {"since": 10, "e_off": -3, "p_off": 5}
         ) == {"since": 10.0, "e_off": -3.0, "p_off": 5.0}
+
+
+async def test_outage_is_logged_once_at_info(
+    hass: HomeAssistant, mock_vsn_client: MagicMock, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A datalogger that cannot be reached is not an error in the log, and is logged once."""
+    caplog.set_level("INFO")
+    mock_vsn_client.get_normalized_data.side_effect = VSNConnectionError("no route")
+    coordinator = ABBFimerPVIVSNRestCoordinator(
+        hass=hass,
+        client=mock_vsn_client,
+        update_interval=timedelta(seconds=TEST_SCAN_INTERVAL),
+        discovery_result=None,
+    )
+    await coordinator.async_refresh()
+    await coordinator.async_refresh()
+
+    messages = [
+        (record.levelname, record.getMessage())
+        for record in caplog.records
+        if record.name.endswith(".coordinator") and "unavailable" in record.getMessage()
+    ]
+    assert len(messages) == 1
+    assert messages[0][0] == "INFO"
+    assert "Connection error: no route" in messages[0][1]
+    assert not [record for record in caplog.records if record.levelname == "ERROR"]
