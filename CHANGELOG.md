@@ -7,7 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.5.15] - Unreleased
 
-- (nothing yet)
+### Fixed
+
+- **Setup on Home Assistant 2027.5 and later** - removed the connection class constant that
+  Home Assistant deletes in 2027.5; with it the integration would no longer have loaded.
 
 ## [1.5.14] - 2026-11-21
 
