@@ -18,7 +18,11 @@ if TYPE_CHECKING:
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.sun import get_astral_observer
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    DataUpdateCoordinator,
+    UpdateFailed,
+    UpdateFailedUnreachable,
+)
 from homeassistant.util import dt as dt_util
 
 from .abb_fimer_vsn_rest_client.client import ABBFimerVSNRestClient
@@ -319,7 +323,7 @@ class ABBFimerPVIVSNRestCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         except VSNConnectionError as err:
             self._handle_failure("device_unreachable", err)
-            raise UpdateFailed(f"Connection error: {err}") from err
+            raise UpdateFailedUnreachable(f"Connection error: {err}") from err
 
         except VSNClientError as err:
             self._handle_failure("device_not_responding", err)

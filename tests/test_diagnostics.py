@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -13,9 +13,17 @@ from custom_components.abb_fimer_pvi_vsn_rest.abb_fimer_vsn_rest_client.discover
 )
 from custom_components.abb_fimer_pvi_vsn_rest.const import CONF_SCAN_INTERVAL, CONF_VSN_MODEL
 from custom_components.abb_fimer_pvi_vsn_rest.diagnostics import (
+    ISSUE_KEYS_TO_REDACT,
     TO_REDACT,
     async_get_config_entry_diagnostics,
 )
+from custom_components.abb_fimer_pvi_vsn_rest.repairs import (
+    create_connection_issue,
+    create_datalogger_silent_issue,
+    create_partial_discovery_issue,
+    create_unsupported_firmware_issue,
+)
+from homeassistant.components.diagnostics import async_redact_data
 
 
 class TestToRedact:
@@ -243,3 +251,18 @@ class TestAsyncGetConfigEntryDiagnostics:
         result = await async_get_config_entry_diagnostics(mock_hass, mock_config_entry)
 
         assert result["coordinator"]["update_interval_seconds"] is None
+
+
+def test_issue_placeholders_are_redacted() -> None:
+    """What identifies the installation is redacted in exported repair issues."""
+    with patch("custom_components.abb_fimer_pvi_vsn_rest.repairs.ir.async_create_issue") as create:
+        create_connection_issue(MagicMock(), "id", "secret name", "secret.host")
+        create_partial_discovery_issue(MagicMock(), "id", "secret name", ["secret-serial"])
+        create_datalogger_silent_issue(MagicMock(), "id", "secret name", "secret.host")
+        create_unsupported_firmware_issue(MagicMock(), "id", "secret.host", "1.9.2")
+    assert create.call_count == 4
+    for call in create.call_args_list:
+        placeholders = async_redact_data(
+            call.kwargs["translation_placeholders"], ISSUE_KEYS_TO_REDACT
+        )
+        assert "secret" not in str(placeholders)

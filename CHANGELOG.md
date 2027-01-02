@@ -7,7 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.5.15] - Unreleased
 
-- (nothing yet)
+### Changed
+
+- **Marketplace connectivity filter** - the manifest declares `network`.
+- **Repair issues in downloaded diagnostics are redacted** - from Home Assistant 2027.1 on, the
+  device name, its host and the serial numbers of missing devices no longer show in the repair
+  issues that the file holds.
+- **Minimum supported Home Assistant version raised to 2026.12.0** - the integration uses an API
+  introduced in 2026.12; the Marketplace will not offer this update to older cores.
+- **An unreachable device is logged once at info level, not as an error** - with the reason, and
+  once more when it answers again. Other failures, such as invalid data, are still errors.
+
+### Fixed
+
+- **Setup on Home Assistant 2027.5 and later** - removed the connection class constant that
+  Home Assistant deletes in 2027.5; with it the integration would no longer have loaded.
 
 ## [1.5.14] - 2026-11-21
 

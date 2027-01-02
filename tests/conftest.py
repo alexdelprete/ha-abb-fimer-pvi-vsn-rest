@@ -306,7 +306,7 @@ def mock_config_entry(
         options=mock_config_entry_options,
         unique_id=TEST_LOGGER_SN.lower(),
         title=f"{TEST_VSN_MODEL} ({TEST_LOGGER_SN})",
-        version=1,
+        version=9,
     )
 
 

@@ -8,7 +8,6 @@ from typing import Any
 
 import probatio
 
-from homeassistant import config_entries
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -227,7 +226,6 @@ class ABBFimerPVIVSNRestConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for ABB FIMER PVI VSN REST."""
 
     VERSION = 9
-    CONNECTION_CLASS = config_entries.CONN_CLASS_LOCAL_POLL
 
     @staticmethod
     @callback

@@ -4,6 +4,7 @@
   "categories": ["energy.solar_batteries"],
   "codeowners": ["@alexdelprete"],
   "config_flow": true,
+  "connectivity": ["network"],
   "documentation": "https://github.com/alexdelprete/ha-abb-fimer-pvi-vsn-rest",
   "integration_type": "hub",
   "iot_class": "local_polling",
